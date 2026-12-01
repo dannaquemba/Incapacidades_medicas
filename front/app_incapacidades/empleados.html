@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Empleados - Corporate Solutions</title>
+    <link rel="stylesheet" href="css/estilos.css" />
+  </head>
+  <body>
+    <div class="fondo-menu-movil" id="fondoMenuMovil"></div>
+
+    <div class="contenedor-app">
+      <aside class="barra-lateral" id="barraLateral">
+        <div>
+          <div class="marca-empresa">
+            <img
+              src="../app_incapacidades/Resources/Logo.png"
+              alt="Logo Corporate Solutions"
+              class="logo-img"
+            />
+            <span class="marca-texto">Corporate<br />Solutions</span>
+          </div>
+
+          <nav class="menu-navegacion">
+            <a href="empleados.html" class="enlace-menu activo">Empleados</a>
+            <a href="incapacidades.html" class="enlace-menu">Incapacidades</a>
+            <a href="seguimiento.html" class="enlace-menu">Seguimiento</a>
+          </nav>
+        </div>
+
+        <div class="pie-menu">
+          <button type="button" id="botonCerrarSesion" class="boton-salir">
+            Cerrar sesión
+          </button>
+        </div>
+      </aside>
+
+      <div class="contenido-principal">
+        <header class="barra-superior">
+          <div class="barra-izquierda">
+            <button
+              type="button"
+              id="botonMenuMovil"
+              class="boton-hamburguesa"
+              aria-label="Abrir menú"
+            >
+              &#9776;
+            </button>
+            <span class="titulo-pagina-barra">Gestión de Empleados</span>
+          </div>
+
+          <div class="perfil-usuario">
+            <div class="avatar-iniciales" id="avatarIniciales">AD</div>
+            <div class="datos-usuario">
+              <span class="nombre-usuario" id="nombreUsuarioBarra"
+                >Usuario</span
+              >
+              <span class="rol-usuario" id="rolUsuarioBarra">Rol</span>
+            </div>
+          </div>
+        </header>
+
+        <main class="cuerpo-pagina">
+          <div class="encabezado-modulo">
+            <div>
+              <h1>Empleados</h1>
+              <p>Administra la información de tu equipo de trabajo</p>
+            </div>
+            <button
+              type="button"
+              id="botonNuevoEmpleado"
+              class="btn btn-primario"
+            >
+              + Registrar Empleado
+            </button>
+          </div>
+
+          <div id="alertaEmpleados" class="alerta oculto"></div>
+
+          <!-- Tarjetas de resumen -->
+          <section class="tarjetas-resumen" id="resumenEmpleados"></section>
+
+          <!-- Filtros y tabla -->
+          <section class="tarjeta-blanca">
+            <div class="barra-filtros">
+              <div class="campo-filtro">
+                <label for="filtroDocumento">Buscar por documento</label>
+                <input
+                  type="text"
+                  id="filtroDocumento"
+                  placeholder="Ej: 1000123456"
+                />
+              </div>
+
+              <div class="campo-filtro">
+                <label for="filtroArea">Área</label>
+                <select id="filtroArea">
+                  <option value="">Todas las áreas</option>
+                </select>
+              </div>
+
+              <div class="campo-filtro">
+                <label for="filtroEstado">Estado</label>
+                <select id="filtroEstado">
+                  <option value="">Todos los estados</option>
+                  <option value="activo">Activo</option>
+                  <option value="inactivo">Inactivo</option>
+                </select>
+              </div>
+
+              <button
+                type="button"
+                id="botonFiltrarEmpleados"
+                class="btn btn-teal"
+              >
+                Buscar
+              </button>
+              <button
+                type="button"
+                id="botonLimpiarFiltros"
+                class="btn btn-secundario"
+              >
+                Limpiar
+              </button>
+            </div>
+
+            <div class="tabla-contenedor">
+              <table class="tabla-datos">
+                <thead>
+                  <tr>
+                    <th>Documento</th>
+                    <th>Nombre completo</th>
+                    <th>Cargo y Área</th>
+                    <th>Correo</th>
+                    <th>Teléfono</th>
+                    <th>Ingreso</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaEmpleadosBody">
+                  <tr>
+                    <td colspan="8" class="texto-vacio">
+                      Cargando empleados...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Ventana modal para crear / editar empleado -->
+    <div class="modal-fondo" id="modalEmpleado">
+      <div class="modal-caja">
+        <div class="modal-encabezado">
+          <h2 id="tituloModalEmpleado">Registrar Empleado</h2>
+          <button
+            type="button"
+            id="cerrarModalEmpleado"
+            class="boton-cerrar-modal"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="modal-cuerpo">
+          <div id="alertaModalEmpleado" class="alerta oculto"></div>
+
+          <form id="formularioEmpleado" novalidate>
+            <input type="hidden" id="empleadoIdEditar" />
+
+            <div class="fila-dos-columnas">
+              <div class="grupo-formulario">
+                <label for="nombres">Nombres *</label>
+                <input type="text" id="nombres" required />
+              </div>
+              <div class="grupo-formulario">
+                <label for="apellidos">Apellidos *</label>
+                <input type="text" id="apellidos" required />
+              </div>
+            </div>
+
+            <div class="fila-dos-columnas">
+              <div class="grupo-formulario">
+                <label for="documento">Documento *</label>
+                <input type="text" id="documento" required />
+              </div>
+              <div class="grupo-formulario">
+                <label for="telefono">Teléfono *</label>
+                <input type="text" id="telefono" required />
+              </div>
+            </div>
+
+            <div class="grupo-formulario">
+              <label for="correo">Correo electrónico *</label>
+              <input type="email" id="correo" required />
+            </div>
+
+            <div class="fila-dos-columnas">
+              <div class="grupo-formulario">
+                <label for="cargo">Cargo *</label>
+                <input type="text" id="cargo" required />
+              </div>
+              <div class="grupo-formulario">
+                <label for="area">Área *</label>
+                <input
+                  type="text"
+                  id="area"
+                  placeholder="Ej: Sistemas, Tecnologia"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="fila-dos-columnas">
+              <div class="grupo-formulario">
+                <label for="fechaIngreso">Fecha de ingreso *</label>
+                <input type="date" id="fechaIngreso" required />
+              </div>
+              <div class="grupo-formulario">
+                <label for="estadoEmpleado">Estado</label>
+                <select id="estadoEmpleado">
+                  <option value="activo">Activo</option>
+                  <option value="inactivo">Inactivo</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="modal-pie">
+              <button
+                type="button"
+                id="cancelarModalEmpleado"
+                class="btn btn-secundario"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                id="botonGuardarEmpleado"
+                class="btn btn-teal"
+              >
+                Guardar
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/utils/session.js"></script>
+    <script src="js/services/auth_services.js"></script>
+    <script src="js/services/empleados_services.js"></script>
+    <script src="js/components/empleados_components.js"></script>
+    <script src="js/empleados.js"></script>
+  </body>
+</html>

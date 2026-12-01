@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Incapacidades - Corporate Solutions</title>
+    <link rel="stylesheet" href="css/estilos.css" />
+  </head>
+  <body>
+    <div class="fondo-menu-movil" id="fondoMenuMovil"></div>
+
+    <div class="contenedor-app">
+      <aside class="barra-lateral" id="barraLateral">
+        <div>
+          <div class="marca-empresa">
+            <img
+              src="../app_incapacidades/Resources/Logo.png"
+              alt="Logo Corporate Solutions"
+              class="logo-img"
+            />
+            <span class="marca-texto">Corporate<br />Solutions</span>
+          </div>
+
+          <nav class="menu-navegacion">
+            <a href="empleados.html" class="enlace-menu">Empleados</a>
+            <a href="incapacidades.html" class="enlace-menu activo"
+              >Incapacidades</a
+            >
+            <a href="seguimiento.html" class="enlace-menu">Seguimiento</a>
+          </nav>
+        </div>
+
+        <div class="pie-menu">
+          <button type="button" id="botonCerrarSesion" class="boton-salir">
+            Cerrar sesión
+          </button>
+        </div>
+      </aside>
+
+      <div class="contenido-principal">
+        <header class="barra-superior">
+          <div class="barra-izquierda">
+            <button
+              type="button"
+              id="botonMenuMovil"
+              class="boton-hamburguesa"
+              aria-label="Abrir menú"
+            >
+              &#9776;
+            </button>
+            <span class="titulo-pagina-barra">Gestión de Incapacidades</span>
+          </div>
+
+          <div class="perfil-usuario">
+            <div class="avatar-iniciales" id="avatarIniciales">AD</div>
+            <div class="datos-usuario">
+              <span class="nombre-usuario" id="nombreUsuarioBarra"
+                >Usuario</span
+              >
+              <span class="rol-usuario" id="rolUsuarioBarra">Rol</span>
+            </div>
+          </div>
+        </header>
+
+        <main class="cuerpo-pagina">
+          <div class="encabezado-modulo">
+            <div>
+              <h1>Incapacidades Médicas</h1>
+              <p>
+                Registra, consulta y da seguimiento a las incapacidades del
+                personal
+              </p>
+            </div>
+            <button
+              type="button"
+              id="botonNuevaIncapacidad"
+              class="btn btn-teal"
+            >
+              + Registrar Incapacidad
+            </button>
+          </div>
+
+          <div id="alertaIncapacidades" class="alerta oculto"></div>
+
+          <section class="tarjetas-resumen" id="resumenIncapacidades"></section>
+          <section class="tarjeta-blanca">
+            <div class="barra-filtros">
+              <div class="campo-filtro">
+                <label for="filtroEmpleado">Empleado</label>
+                <select id="filtroEmpleado">
+                  <option value="">Todos los empleados</option>
+                </select>
+              </div>
+
+              <div class="campo-filtro">
+                <label for="filtroFecha">Fecha vigente</label>
+                <input type="date" id="filtroFecha" />
+              </div>
+
+              <div class="campo-filtro">
+                <label for="filtroTipo">Tipo</label>
+                <select id="filtroTipo">
+                  <option value="">Todos los tipos</option>
+                  <option value="enfermedad_general">Enfermedad general</option>
+                  <option value="accidente_laboral">Accidente laboral</option>
+                  <option value="licencia_medica">Licencia médica</option>
+                  <option value="incapacidad_temporal">
+                    Incapacidad temporal
+                  </option>
+                </select>
+              </div>
+
+              <div class="campo-filtro">
+                <label for="filtroEstadoIncapacidad">Estado</label>
+                <select id="filtroEstadoIncapacidad">
+                  <option value="">Todos los estados</option>
+                  <option value="registrada">Registrada</option>
+                  <option value="en_revision">En revisión</option>
+                  <option value="aprobada">Aprobada</option>
+                  <option value="rechazada">Rechazada</option>
+                  <option value="finalizada">Finalizada</option>
+                </select>
+              </div>
+
+              <button
+                type="button"
+                id="botonFiltrarIncapacidades"
+                class="btn btn-primario"
+              >
+                Filtrar
+              </button>
+              <button
+                type="button"
+                id="botonLimpiarIncapacidades"
+                class="btn btn-secundario"
+              >
+                Limpiar
+              </button>
+            </div>
+
+            <div class="tabla-contenedor">
+              <table class="tabla-datos">
+                <thead>
+                  <tr>
+                    <th>Empleado</th>
+                    <th>Tipo</th>
+                    <th>Fechas</th>
+                    <th>Días</th>
+                    <th>Entidad / Diagnóstico</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaIncapacidadesBody">
+                  <tr>
+                    <td colspan="7" class="texto-vacio">
+                      Cargando incapacidades...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Modal para registrar o editar incapacidad -->
+    <div class="modal-fondo" id="modalIncapacidad">
+      <div class="modal-caja">
+        <div class="modal-encabezado">
+          <h2 id="tituloModalIncapacidad">Registrar Incapacidad</h2>
+          <button
+            type="button"
+            id="cerrarModalIncapacidad"
+            class="boton-cerrar-modal"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="modal-cuerpo">
+          <div id="alertaModalIncapacidad" class="alerta oculto"></div>
+
+          <form id="formularioIncapacidad" novalidate>
+            <input type="hidden" id="incapacidadIdEditar" />
+
+            <div class="grupo-formulario">
+              <label for="empleadoId">Empleado *</label>
+              <select id="empleadoId" required>
+                <option value="">Selecciona un empleado...</option>
+              </select>
+            </div>
+
+            <div class="fila-dos-columnas">
+              <div class="grupo-formulario">
+                <label for="fechaInicio">Fecha de inicio *</label>
+                <input type="date" id="fechaInicio" required />
+              </div>
+              <div class="grupo-formulario">
+                <label for="fechaFin">Fecha de fin *</label>
+                <input type="date" id="fechaFin" required />
+              </div>
+            </div>
+
+            <div class="fila-dos-columnas">
+              <div class="grupo-formulario">
+                <label for="tipoIncapacidad">Tipo de incapacidad *</label>
+                <select id="tipoIncapacidad" required>
+                  <option value="enfermedad_general">Enfermedad general</option>
+                  <option value="accidente_laboral">Accidente laboral</option>
+                  <option value="licencia_medica">Licencia médica</option>
+                  <option value="incapacidad_temporal">
+                    Incapacidad temporal
+                  </option>
+                </select>
+              </div>
+              <div class="grupo-formulario">
+                <label for="diasCalculados">Días calculados</label>
+                <input
+                  type="text"
+                  id="diasCalculados"
+                  value="0 días"
+                  readonly
+                />
+              </div>
+            </div>
+
+            <div class="grupo-formulario">
+              <label for="entidadMedica">Entidad médica *</label>
+              <input
+                type="text"
+                id="entidadMedica"
+                placeholder="Ej: Clínica Central"
+                required
+              />
+            </div>
+
+            <div class="grupo-formulario">
+              <label for="diagnosticoGeneral">Diagnóstico general *</label>
+              <input
+                type="text"
+                id="diagnosticoGeneral"
+                placeholder="Ej: Infección respiratoria"
+                required
+              />
+            </div>
+
+            <div class="grupo-formulario oculto" id="contenedorEstadoEditar">
+              <label for="estadoIncapacidadModal">Estado</label>
+              <select id="estadoIncapacidadModal">
+                <option value="registrada">Registrada</option>
+                <option value="en_revision">En revisión</option>
+                <option value="aprobada">Aprobada</option>
+                <option value="rechazada">Rechazada</option>
+                <option value="finalizada">Finalizada</option>
+              </select>
+            </div>
+
+            <div class="grupo-formulario">
+              <label for="observaciones">Observaciones</label>
+              <textarea
+                id="observaciones"
+                rows="3"
+                placeholder="Detalles o recomendaciones médicas"
+              ></textarea>
+            </div>
+
+            <div class="modal-pie">
+              <button
+                type="button"
+                id="cancelarModalIncapacidad"
+                class="btn btn-secundario"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                id="botonGuardarIncapacidad"
+                class="btn btn-teal"
+              >
+                Guardar
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/utils/session.js"></script>
+    <script src="js/services/auth_services.js"></script>
+    <script src="js/services/empleados_services.js"></script>
+    <script src="js/services/incapacidades_services.js"></script>
+    <script src="js/components/incapacidades_components.js"></script>
+    <script src="js/incapacidades.js"></script>
+  </body>
+</html>

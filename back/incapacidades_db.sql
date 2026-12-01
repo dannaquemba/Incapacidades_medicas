@@ -1,4 +1,6 @@
+-- =====================================================
 -- Microservicio: ms-auth
+-- =====================================================
 
 CREATE TABLE usuarios (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -53,7 +55,9 @@ VALUES
 );
 
 
+-- =====================================================
 -- Microservicio: ms-empleados
+-- =====================================================
 
 CREATE TABLE empleados (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -112,8 +116,9 @@ VALUES
 );
 
 
+-- =====================================================
 -- Microservicio: ms-incapacidades
-
+-- =====================================================
 
 CREATE TABLE incapacidades (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -182,7 +187,10 @@ VALUES
     NOW()
 );
 
+
+-- =====================================================
 -- Microservicio: ms-seguimiento
+-- =====================================================
 
 CREATE TABLE seguimientos (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

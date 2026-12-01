@@ -1,5 +1,5 @@
 ### ====================================================================================
-### MS_AUTH (Puerto 8001)
+### MS_AUTH: php -S localhost:8001 -t public
 ### ====================================================================================
 
 ### 1. Login exitoso con usuario admin
@@ -44,7 +44,7 @@ POST http://localhost:8001/logout
 Authorization: Bearer {{loginAdmin.response.body.datos.token}} 
 
 ### ====================================================================================
-### MS_EMPLEADOS (Puerto 8002)
+### MS_EMPLEADOS: php -S localhost:8002 -t public
 ### ====================================================================================
 
 ### 6. Sin token (debe devolver 401)
@@ -67,8 +67,8 @@ Content-Type: application/json
 {
     "nombres": "Sofía",
     "apellidos": "Mendoza",
-    "documento": "1099887766",
-    "correo": "sofia.mendoza@corporatesolutions.com",
+    "documento": "1099887701",
+    "correo": "andres.lopez@corporatesolutions.com",
     "telefono": "3001234567",
     "cargo": "Analista QA",
     "area": "Sistemas",
@@ -87,8 +87,8 @@ Content-Type: application/json
 {
     "nombres": "Sofía",
     "apellidos": "Mendoza Ruiz",
-    "documento": "1099887766",
-    "correo": "sofia.mendoza@corporatesolutions.com",
+    "documento": "1099887701",
+    "correo": "andres.lopez@corporatesolutions.com",
     "telefono": "3009998877",
     "cargo": "Líder QA",
     "area": "Sistemas",
@@ -102,4 +102,136 @@ Content-Type: application/json
 
 {
     "estado": "inactivo"
+}
+
+### ====================================================================================
+### MS_INCAPACIDADES (Puerto 8003)
+### ====================================================================================
+
+### 13. Sin token (debe devolver 401)
+GET http://localhost:8003/incapacidades
+
+### 14. Listar todas las incapacidades
+GET http://localhost:8003/incapacidades
+Authorization: Bearer {{loginAdmin.response.body.datos.token}}
+
+### 15. Listar incapacidades con filtros (empleado_id, fecha, estado, tipo)
+GET http://localhost:8003/incapacidades?estado=aprobada&tipo=enfermedad_general
+Authorization: Bearer {{loginAdmin.response.body.datos.token}}
+
+### 16. Crear incapacidad fallida (fecha_fin menor a fecha_inicio - debe devolver 422)
+POST http://localhost:8003/incapacidades
+Authorization: Bearer {{loginAdmin.response.body.datos.token}}
+Content-Type: application/json
+
+{
+    "empleado_id": 1,
+    "fecha_inicio": "2026-07-10",
+    "fecha_fin": "2026-07-05",
+    "tipo": "enfermedad_general",
+    "diagnostico_general": "Prueba fecha inválida",
+    "entidad_medica": "Clínica Central"
+}
+
+### 17. Crear una nueva incapacidad (calcula dias_incapacidad = 5 automáticamente)
+# @name crearIncapacidad
+POST http://localhost:8003/incapacidades
+Authorization: Bearer {{loginAdmin.response.body.datos.token}}
+Content-Type: application/json
+
+{
+    "empleado_id": 1,
+    "fecha_inicio": "2026-08-01",
+    "fecha_fin": "2026-08-05",
+    "tipo": "accidente_laboral",
+    "diagnostico_general": "Esguince de tobillo",
+    "entidad_medica": "Clínica del Norte",
+    "observaciones": "Reposo absoluto"
+}
+
+### 18. Crear incapacidad cruzada en fechas para el mismo empleado (debe devolver 422)
+POST http://localhost:8003/incapacidades
+Authorization: Bearer {{loginAdmin.response.body.datos.token}}
+Content-Type: application/json
+
+{
+    "empleado_id": 1,
+    "fecha_inicio": "2026-08-03",
+    "fecha_fin": "2026-08-07",
+    "tipo": "enfermedad_general",
+    "diagnostico_general": "Cruce de fechas",
+    "entidad_medica": "Clínica Central"
+}
+
+### 19. Consultar incapacidad por ID
+GET http://localhost:8003/incapacidades/{{crearIncapacidad.response.body.datos.id}}
+Authorization: Bearer {{loginAdmin.response.body.datos.token}}
+
+### 20. Actualizar fechas, observaciones y estado (recalcula dias_incapacidad = 7)
+PUT http://localhost:8003/incapacidades/{{crearIncapacidad.response.body.datos.id}}
+Authorization: Bearer {{loginAdmin.response.body.datos.token}}
+Content-Type: application/json
+
+{
+    "fecha_inicio": "2026-08-01",
+    "fecha_fin": "2026-08-07",
+    "observaciones": "Se extiende incapacidad dos días más",
+    "estado": "en_revision"
+}
+
+### 21. Cambiar solo el estado de la incapacidad
+PATCH http://localhost:8003/incapacidades/{{crearIncapacidad.response.body.datos.id}}/estado
+Authorization: Bearer {{loginAdmin.response.body.datos.token}}
+Content-Type: application/json
+
+{
+    "estado": "aprobada"
+}
+
+### 22. Finalizar incapacidad
+PATCH http://localhost:8003/incapacidades/{{crearIncapacidad.response.body.datos.id}}/finalizar
+Authorization: Bearer {{loginAdmin.response.body.datos.token}}
+
+### ====================================================================================
+### MS_SEGUIMIENTO (Puerto 8004)
+### ====================================================================================
+
+### 23. Sin token (debe devolver 401)
+GET http://localhost:8004/seguimientos/incapacidad/1
+
+### 24. Consultar historial de seguimientos de una incapacidad
+GET http://localhost:8004/seguimientos/incapacidad/1
+Authorization: Bearer {{loginAdmin.response.body.datos.token}}
+
+### 25. Crear seguimiento fallido (comentario vacío - debe devolver 400)
+POST http://localhost:8004/seguimientos
+Authorization: Bearer {{loginAdmin.response.body.datos.token}}
+Content-Type: application/json
+
+{
+    "incapacidad_id": 1,
+    "comentario": "",
+    "estado": "en_revision"
+}
+
+### 26. Crear seguimiento fallido (estado no válido - debe devolver 422)
+POST http://localhost:8004/seguimientos
+Authorization: Bearer {{loginAdmin.response.body.datos.token}}
+Content-Type: application/json
+
+{
+    "incapacidad_id": 1,
+    "comentario": "Revisando documentos",
+    "estado": "inventado"
+}
+
+### 27. Crear un nuevo seguimiento (toma usuario_responsable del token automáticamente)
+POST http://localhost:8004/seguimientos
+Authorization: Bearer {{loginAdmin.response.body.datos.token}}
+Content-Type: application/json
+
+{
+    "incapacidad_id": 1,
+    "comentario": "Soportes médicos verificados por administración.",
+    "estado": "aprobada"
 }

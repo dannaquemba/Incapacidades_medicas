@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Seguimiento - Corporate Solutions</title>
+    <link rel="stylesheet" href="css/estilos.css" />
+  </head>
+  <body>
+    <div class="fondo-menu-movil" id="fondoMenuMovil"></div>
+
+    <div class="contenedor-app">
+      <aside class="barra-lateral" id="barraLateral">
+        <div>
+          <div class="marca-empresa">
+            <img
+              src="../app_incapacidades/Resources/Logo.png"
+              alt="Logo Corporate Solutions"
+              class="logo-img"
+            />
+            <span class="marca-texto">Corporate<br />Solutions</span>
+          </div>
+
+          <nav class="menu-navegacion">
+            <a href="empleados.html" class="enlace-menu">Empleados</a>
+            <a href="incapacidades.html" class="enlace-menu">Incapacidades</a>
+            <a href="seguimiento.html" class="enlace-menu activo"
+              >Seguimiento</a
+            >
+          </nav>
+        </div>
+
+        <div class="pie-menu">
+          <button type="button" id="botonCerrarSesion" class="boton-salir">
+            Cerrar sesión
+          </button>
+        </div>
+      </aside>
+
+      <div class="contenido-principal">
+        <header class="barra-superior">
+          <div class="barra-izquierda">
+            <button
+              type="button"
+              id="botonMenuMovil"
+              class="boton-hamburguesa"
+              aria-label="Abrir menú"
+            >
+              &#9776;
+            </button>
+            <span class="titulo-pagina-barra">Seguimiento de Incapacidad</span>
+          </div>
+
+          <div class="perfil-usuario">
+            <div class="avatar-iniciales" id="avatarIniciales">AD</div>
+            <div class="datos-usuario">
+              <span class="nombre-usuario" id="nombreUsuarioBarra"
+                >Usuario</span
+              >
+              <span class="rol-usuario" id="rolUsuarioBarra">Rol</span>
+            </div>
+          </div>
+        </header>
+
+        <main class="cuerpo-pagina">
+          <div class="encabezado-modulo">
+            <div>
+              <h1>Seguimiento Médico</h1>
+              <p>
+                Consulta el historial de evolución y registra novedades o
+                cambios de estado
+              </p>
+            </div>
+            <a href="incapacidades.html" class="btn btn-secundario">
+              &larr; Volver a Incapacidades
+            </a>
+          </div>
+
+          <div id="alertaSeguimiento" class="alerta oculto"></div>
+
+          <section class="tarjeta-blanca oculto" id="selectorIncapacidadCard">
+            <h2>Selecciona una incapacidad para consultar</h2>
+            <p style="color: #64748b; margin: 6px 0 16px">
+              Elige una incapacidad de la lista para ver su historial y
+              registrar seguimientos.
+            </p>
+            <div class="barra-filtros" style="margin-bottom: 0">
+              <div class="campo-filtro">
+                <label for="selectIncapacidadRapida">Incapacidad</label>
+                <select id="selectIncapacidadRapida">
+                  <option value="">Cargando incapacidades...</option>
+                </select>
+              </div>
+              <button
+                type="button"
+                id="botonIrSeguimiento"
+                class="btn btn-teal"
+              >
+                Ver seguimiento
+              </button>
+            </div>
+          </section>
+
+          <div id="contenedorDetalleSeguimiento" class="oculto">
+            <section
+              class="tarjeta-blanca"
+              id="detalleIncapacidadCard"
+            ></section>
+
+            <div class="grid-seguimiento">
+              <section class="tarjeta-blanca">
+                <h2>Historial de seguimiento</h2>
+                <div class="linea-tiempo" id="historialSeguimiento">
+                  <p class="texto-vacio">Cargando historial...</p>
+                </div>
+              </section>
+
+              <section class="tarjeta-blanca">
+                <h2 style="margin-bottom: 14px">Registrar novedad</h2>
+                <form id="formularioSeguimiento" novalidate>
+                  <div class="grupo-formulario">
+                    <label for="estadoSeguimiento"
+                      >Nuevo estado de la incapacidad *</label
+                    >
+                    <select id="estadoSeguimiento" required>
+                      <option value="registrada">Registrada</option>
+                      <option value="en_revision">En revisión</option>
+                      <option value="aprobada">Aprobada</option>
+                      <option value="rechazada">Rechazada</option>
+                      <option value="finalizada">Finalizada</option>
+                    </select>
+                  </div>
+
+                  <div class="grupo-formulario">
+                    <label for="comentarioSeguimiento">Comentario *</label>
+                    <textarea
+                      id="comentarioSeguimiento"
+                      rows="4"
+                      placeholder="Escribe el detalle del seguimiento o motivo del cambio de estado..."
+                      required
+                    ></textarea>
+                  </div>
+
+                  <button
+                    type="submit"
+                    id="botonGuardarSeguimiento"
+                    class="btn btn-teal btn-bloque"
+                  >
+                    Guardar seguimiento
+                  </button>
+                </form>
+              </section>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/utils/session.js"></script>
+    <script src="js/services/auth_services.js"></script>
+    <script src="js/services/empleados_services.js"></script>
+    <script src="js/services/incapacidades_services.js"></script>
+    <script src="js/services/seguimiento_services.js"></script>
+    <script src="js/components/seguimiento_components.js"></script>
+    <script src="js/seguimiento.js"></script>
+  </body>
+</html>

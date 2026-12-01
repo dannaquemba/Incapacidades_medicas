@@ -1,5 +1,3 @@
--- Microservicio: ms-empleados
-
 CREATE TABLE empleados (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombres VARCHAR(100) NOT NULL,

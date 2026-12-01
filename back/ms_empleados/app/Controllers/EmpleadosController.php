@@ -3,7 +3,6 @@
 namespace App\Controllers;
 
 use App\Presentation\Repositories\EmpleadosRepository;
-use DateTime;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
@@ -11,375 +10,233 @@ class EmpleadosController
 {
     private EmpleadosRepository $repositorio;
 
-    private const ESTADOS_VALIDOS = ['activo', 'inactivo'];
-
     public function __construct()
     {
         $this->repositorio = new EmpleadosRepository();
     }
 
-    /**
-     * GET /empleados
-     * Filtros opcionales por query: ?documento=...&area=...&estado=...
-     */
-    public function listarEmpleados(Request $request, Response $response): Response
+    // GET /empleados
+    public function listar(Request $peticion, Response $respuesta): Response
     {
         try {
-            $filtros = $request->getQueryParams();
-            $empleados = $this->repositorio->listarConFiltros($filtros);
+            $parametros = $peticion->getQueryParams();
+            $empleados = $this->repositorio->listar($parametros);
 
-            return $this->responderJson(
-                $response,
-                true,
-                'Listado de empleados obtenido correctamente.',
-                $empleados,
-                200
-            );
-        } catch (\Throwable $e) {
-            return $this->responderJson(
-                $response,
-                false,
-                'Error al listar empleados: ' . $e->getMessage(),
-                null,
-                500
-            );
+            return $this->responderJson($respuesta, true, 'Lista de empleados obtenida.', $empleados, 200);
+        } catch (\Throwable $error) {
+            return $this->responderJson($respuesta, false, 'Error interno: ' . $error->getMessage(), null, 500);
         }
     }
 
-    /**
-     * GET /empleados/{id}
-     */
-    public function obtenerEmpleado(Request $request, Response $response, array $args): Response
+    // GET /empleados/{id}
+    public function obtenerPorId(Request $peticion, Response $respuesta, array $argumentos): Response
     {
         try {
-            $id = (int) ($args['id'] ?? 0);
+            $id = (int) ($argumentos['id'] ?? 0);
             $empleado = $this->repositorio->buscarPorId($id);
 
             if (!$empleado) {
-                return $this->responderJson(
-                    $response,
-                    false,
-                    'Empleado no encontrado.',
-                    null,
-                    404
-                );
+                return $this->responderJson($respuesta, false, 'Empleado no encontrado.', null, 404);
             }
 
-            return $this->responderJson(
-                $response,
-                true,
-                'Empleado encontrado.',
-                $empleado,
-                200
-            );
-        } catch (\Throwable $e) {
-            return $this->responderJson(
-                $response,
-                false,
-                'Error al consultar empleado: ' . $e->getMessage(),
-                null,
-                500
-            );
+            return $this->responderJson($respuesta, true, 'Empleado encontrado.', $empleado, 200);
+        } catch (\Throwable $error) {
+            return $this->responderJson($respuesta, false, 'Error interno: ' . $error->getMessage(), null, 500);
         }
     }
 
-    /**
-     * POST /empleados
-     */
-    public function crearEmpleado(Request $request, Response $response): Response
+    // POST /empleados
+    public function crear(Request $peticion, Response $respuesta): Response
     {
         try {
-            $cuerpo = $this->obtenerDatosCuerpo($request);
+            $cuerpo = $peticion->getParsedBody() ?? [];
+            $errorValidacion = $this->validarDatosEmpleado($cuerpo);
 
-            // Validar campos obligatorios
-            $errorObligatorios = $this->validarCamposObligatorios($cuerpo);
-            if ($errorObligatorios !== null) {
-                return $this->responderJson($response, false, $errorObligatorios, null, 400);
-            }
-
-            $datos = $this->limpiarDatosEmpleado($cuerpo);
-
-            // Validar formato de correo, fecha y estado
-            $errorFormato = $this->validarReglasNegocio($datos);
-            if ($errorFormato !== null) {
-                return $this->responderJson($response, false, $errorFormato, null, 422);
-            }
-
-            // Validar que documento y correo no existan
-            if ($this->repositorio->existeDocumento($datos['documento'])) {
+            if ($errorValidacion !== null) {
                 return $this->responderJson(
-                    $response,
+                    $respuesta,
                     false,
-                    'Ya existe un empleado registrado con ese documento.',
+                    $errorValidacion['mensaje'],
                     null,
-                    422
+                    $errorValidacion['codigo']
                 );
             }
 
-            if ($this->repositorio->existeCorreo($datos['correo'])) {
-                return $this->responderJson(
-                    $response,
-                    false,
-                    'Ya existe un empleado registrado con ese correo.',
-                    null,
-                    422
-                );
+            $documento = trim($cuerpo['documento']);
+            $correo = trim($cuerpo['correo']);
+
+            if ($this->repositorio->buscarPorDocumento($documento)) {
+                return $this->responderJson($respuesta, false, 'Ya existe un empleado con ese documento.', null, 422);
             }
 
-            $empleado = $this->repositorio->crear($datos);
+            if ($this->repositorio->buscarPorCorreo($correo)) {
+                return $this->responderJson($respuesta, false, 'Ya existe un empleado con ese correo.', null, 422);
+            }
 
-            return $this->responderJson(
-                $response,
-                true,
-                'Empleado creado correctamente.',
-                $empleado,
-                201
-            );
-        } catch (\Throwable $e) {
-            return $this->responderJson(
-                $response,
-                false,
-                'Error al crear empleado: ' . $e->getMessage(),
-                null,
-                500
-            );
+            $datosGuardar = [
+                'nombres' => trim($cuerpo['nombres']),
+                'apellidos' => trim($cuerpo['apellidos']),
+                'documento' => $documento,
+                'correo' => $correo,
+                'telefono' => trim($cuerpo['telefono']),
+                'cargo' => trim($cuerpo['cargo']),
+                'area' => trim($cuerpo['area']),
+                'fecha_ingreso' => trim($cuerpo['fecha_ingreso']),
+                'estado' => $cuerpo['estado'] ?? 'activo'
+            ];
+
+            $empleado = $this->repositorio->crear($datosGuardar);
+
+            return $this->responderJson($respuesta, true, 'Empleado registrado correctamente.', $empleado, 201);
+        } catch (\Throwable $error) {
+            return $this->responderJson($respuesta, false, 'Error interno: ' . $error->getMessage(), null, 500);
         }
     }
 
-    /**
-     * PUT /empleados/{id}
-     */
-    public function actualizarEmpleado(Request $request, Response $response, array $args): Response
+    // PUT /empleados/{id}
+    public function actualizar(Request $peticion, Response $respuesta, array $argumentos): Response
     {
         try {
-            $id = (int) ($args['id'] ?? 0);
+            $id = (int) ($argumentos['id'] ?? 0);
             $empleado = $this->repositorio->buscarPorId($id);
 
             if (!$empleado) {
-                return $this->responderJson($response, false, 'Empleado no encontrado.', null, 404);
+                return $this->responderJson($respuesta, false, 'Empleado no encontrado.', null, 404);
             }
 
-            $cuerpo = $this->obtenerDatosCuerpo($request);
+            $cuerpo = $peticion->getParsedBody() ?? [];
+            $errorValidacion = $this->validarDatosEmpleado($cuerpo);
 
-            $errorObligatorios = $this->validarCamposObligatorios($cuerpo);
-            if ($errorObligatorios !== null) {
-                return $this->responderJson($response, false, $errorObligatorios, null, 400);
-            }
-
-            // Si no se envía estado en la edición, conserva el que ya tenía
-            if (empty($cuerpo['estado'])) {
-                $cuerpo['estado'] = $empleado->estado;
-            }
-
-            $datos = $this->limpiarDatosEmpleado($cuerpo);
-
-            $errorFormato = $this->validarReglasNegocio($datos);
-            if ($errorFormato !== null) {
-                return $this->responderJson($response, false, $errorFormato, null, 422);
-            }
-
-            // Validar duplicados excluyendo al empleado actual
-            if ($this->repositorio->existeDocumento($datos['documento'], $id)) {
+            if ($errorValidacion !== null) {
                 return $this->responderJson(
-                    $response,
+                    $respuesta,
                     false,
-                    'Ya existe otro empleado con ese documento.',
+                    $errorValidacion['mensaje'],
                     null,
-                    422
+                    $errorValidacion['codigo']
                 );
             }
 
-            if ($this->repositorio->existeCorreo($datos['correo'], $id)) {
-                return $this->responderJson(
-                    $response,
-                    false,
-                    'Ya existe otro empleado con ese correo.',
-                    null,
-                    422
-                );
+            $documento = trim($cuerpo['documento']);
+            $correo = trim($cuerpo['correo']);
+            
+            if ($this->repositorio->buscarPorDocumento($documento, $id)) {
+                return $this->responderJson($respuesta, false, 'El documento pertenece a otro empleado.', null, 422);
             }
 
-            $empleadoActualizado = $this->repositorio->actualizar($empleado, $datos);
+            if ($this->repositorio->buscarPorCorreo($correo, $id)) {
+                return $this->responderJson($respuesta, false, 'El correo pertenece a otro empleado.', null, 422);
+            }
 
-            return $this->responderJson(
-                $response,
-                true,
-                'Empleado actualizado correctamente.',
-                $empleadoActualizado,
-                200
-            );
-        } catch (\Throwable $e) {
-            return $this->responderJson(
-                $response,
-                false,
-                'Error al actualizar empleado: ' . $e->getMessage(),
-                null,
-                500
-            );
+            $datosActualizar = [
+                'nombres' => trim($cuerpo['nombres']),
+                'apellidos' => trim($cuerpo['apellidos']),
+                'documento' => $documento,
+                'correo' => $correo,
+                'telefono' => trim($cuerpo['telefono']),
+                'cargo' => trim($cuerpo['cargo']),
+                'area' => trim($cuerpo['area']),
+                'fecha_ingreso' => trim($cuerpo['fecha_ingreso']),
+                'estado' => $cuerpo['estado'] ?? $empleado->estado
+            ];
+
+            $actualizado = $this->repositorio->actualizar($empleado, $datosActualizar);
+
+            return $this->responderJson($respuesta, true, 'Empleado actualizado correctamente.', $actualizado, 200);
+        } catch (\Throwable $error) {
+            return $this->responderJson($respuesta, false, 'Error interno: ' . $error->getMessage(), null, 500);
         }
     }
-
-    /**
-     * PATCH /empleados/{id}/estado
-     */
-    public function cambiarEstado(Request $request, Response $response, array $args): Response
+    public function cambiarEstado(Request $peticion, Response $respuesta, array $argumentos): Response
     {
         try {
-            $id = (int) ($args['id'] ?? 0);
+            $id = (int) ($argumentos['id'] ?? 0);
             $empleado = $this->repositorio->buscarPorId($id);
 
             if (!$empleado) {
-                return $this->responderJson($response, false, 'Empleado no encontrado.', null, 404);
+                return $this->responderJson($respuesta, false, 'Empleado no encontrado.', null, 404);
             }
 
-            $cuerpo = $this->obtenerDatosCuerpo($request);
-            $nuevoEstado = trim((string) ($cuerpo['estado'] ?? ''));
+            $cuerpo = $peticion->getParsedBody() ?? [];
+            $estado = trim($cuerpo['estado'] ?? '');
 
-            if ($nuevoEstado === '') {
-                return $this->responderJson(
-                    $response,
-                    false,
-                    'Debes indicar el nuevo estado (activo o inactivo).',
-                    null,
-                    400
-                );
+            if ($estado === '') {
+                return $this->responderJson($respuesta, false, 'Debe indicar el nuevo estado.', null, 400);
             }
 
-            if (!in_array($nuevoEstado, self::ESTADOS_VALIDOS, true)) {
-                return $this->responderJson(
-                    $response,
-                    false,
-                    'Estado no válido. Solo se permite: activo o inactivo.',
-                    null,
-                    422
-                );
+            if (!in_array($estado, ['activo', 'inactivo'], true)) {
+                return $this->responderJson($respuesta, false, 'Estado no válido. Use activo o inactivo.', null, 422);
             }
 
-            $empleadoActualizado = $this->repositorio->cambiarEstado($empleado, $nuevoEstado);
+            $actualizado = $this->repositorio->cambiarEstado($empleado, $estado);
 
-            return $this->responderJson(
-                $response,
-                true,
-                'Estado del empleado actualizado correctamente.',
-                $empleadoActualizado,
-                200
-            );
-        } catch (\Throwable $e) {
-            return $this->responderJson(
-                $response,
-                false,
-                'Error al cambiar estado del empleado: ' . $e->getMessage(),
-                null,
-                500
-            );
+            return $this->responderJson($respuesta, true, 'Estado del empleado actualizado.', $actualizado, 200);
+        } catch (\Throwable $error) {
+            return $this->responderJson($respuesta, false, 'Error interno: ' . $error->getMessage(), null, 500);
         }
     }
 
-    /**
-     * Valida que los campos obligatorios vengan llenos.
-     */
-    private function validarCamposObligatorios(array $cuerpo): ?string
+    // Valida campos obligatorios, correo, fecha y estado
+    private function validarDatosEmpleado(array $datos): ?array
     {
-        $requeridos = [
-            'nombres',
-            'apellidos',
-            'documento',
-            'correo',
-            'telefono',
-            'cargo',
-            'area',
-            'fecha_ingreso',
-        ];
+        $obligatorios = ['nombres', 'apellidos', 'documento', 'correo', 'telefono', 'cargo', 'area', 'fecha_ingreso'];
 
-        $faltantes = [];
-        foreach ($requeridos as $campo) {
-            if (!isset($cuerpo[$campo]) || trim((string) $cuerpo[$campo]) === '') {
-                $faltantes[] = $campo;
+        foreach ($obligatorios as $campo) {
+            if (empty(trim((string) ($datos[$campo] ?? '')))) {
+                return [
+                    'codigo' => 400,
+                    'mensaje' => "El campo '{$campo}' es obligatorio."
+                ];
             }
         }
 
-        if (!empty($faltantes)) {
-            return 'Faltan campos obligatorios: ' . implode(', ', $faltantes) . '.';
+        if (!filter_var(trim($datos['correo']), FILTER_VALIDATE_EMAIL)) {
+            return [
+                'codigo' => 422,
+                'mensaje' => 'El formato del correo electrónico no es válido.'
+            ];
+        }
+
+        if (!$this->esFechaValida(trim($datos['fecha_ingreso']))) {
+            return [
+                'codigo' => 422,
+                'mensaje' => 'La fecha de ingreso no es válida. Use el formato AAAA-MM-DD.'
+            ];
+        }
+
+        if (isset($datos['estado']) && !in_array($datos['estado'], ['activo', 'inactivo'], true)) {
+            return [
+                'codigo' => 422,
+                'mensaje' => 'El estado debe ser activo o inactivo.'
+            ];
         }
 
         return null;
     }
 
-    /**
-     * Limpia espacios de los campos y asigna 'activo' como estado por defecto.
-     */
-    private function limpiarDatosEmpleado(array $cuerpo): array
-    {
-        return [
-            'nombres'       => trim((string) $cuerpo['nombres']),
-            'apellidos'     => trim((string) $cuerpo['apellidos']),
-            'documento'     => trim((string) $cuerpo['documento']),
-            'correo'        => trim((string) $cuerpo['correo']),
-            'telefono'      => trim((string) $cuerpo['telefono']),
-            'cargo'         => trim((string) $cuerpo['cargo']),
-            'area'          => trim((string) $cuerpo['area']),
-            'fecha_ingreso' => trim((string) $cuerpo['fecha_ingreso']),
-            'estado'        => trim((string) ($cuerpo['estado'] ?? 'activo')),
-        ];
-    }
-
-    /**
-     * Valida correo electrónico, formato de fecha (YYYY-MM-DD) y estado permitido.
-     */
-    private function validarReglasNegocio(array $datos): ?string
-    {
-        if (!filter_var($datos['correo'], FILTER_VALIDATE_EMAIL)) {
-            return 'El correo electrónico no tiene un formato válido.';
-        }
-
-        if (!$this->esFechaValida($datos['fecha_ingreso'])) {
-            return 'La fecha de ingreso no es válida. Usa el formato YYYY-MM-DD.';
-        }
-
-        if (!in_array($datos['estado'], self::ESTADOS_VALIDOS, true)) {
-            return 'Estado no válido. Solo se permite: activo o inactivo.';
-        }
-
-        return null;
-    }
-
-    /**
-     * Comprueba que la fecha exista y tenga el formato YYYY-MM-DD.
-     */
     private function esFechaValida(string $fecha): bool
     {
-        $objetoFecha = DateTime::createFromFormat('Y-m-d', $fecha);
-        return $objetoFecha !== false && $objetoFecha->format('Y-m-d') === $fecha;
-    }
-
-    private function obtenerDatosCuerpo(Request $request): array
-    {
-        $datos = $request->getParsedBody();
-        if (is_array($datos)) {
-            return $datos;
-        }
-
-        $json = json_decode((string) $request->getBody(), true);
-        return is_array($json) ? $json : [];
+        $objetoFecha = \DateTime::createFromFormat('Y-m-d', $fecha);
+        return $objetoFecha && $objetoFecha->format('Y-m-d') === $fecha;
     }
 
     private function responderJson(
-        Response $response,
+        Response $respuesta,
         bool $exito,
         string $mensaje,
         mixed $datos = null,
-        int $codigoHttp = 200
+        int $codigo = 200
     ): Response {
         $contenido = json_encode([
-            'exito'   => $exito,
+            'exito' => $exito,
             'mensaje' => $mensaje,
-            'datos'   => $datos,
+            'datos' => $datos
         ], JSON_UNESCAPED_UNICODE);
 
-        $response->getBody()->write($contenido);
+        $respuesta->getBody()->write($contenido);
 
-        return $response
+        return $respuesta
             ->withHeader('Content-Type', 'application/json')
-            ->withStatus($codigoHttp);
+            ->withStatus($codigo);
     }
 }

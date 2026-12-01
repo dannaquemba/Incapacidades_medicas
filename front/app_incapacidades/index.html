@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iniciar Sesión - Corporate Solutions</title>
+    <link rel="stylesheet" href="css/estilos.css" />
+  </head>
+  <body class="pantalla-login">
+    <main class="tarjeta-login">
+      <div class="login-encabezado">
+        <img
+          src="../app_incapacidades/Resources/Logo.png"
+          alt="Logo Corporate Solutions"
+          class="logo-login"
+        />
+        <h1>Corporate Solutions</h1>
+        <p>Sistema de Gestión de Incapacidades Médicas</p>
+      </div>
+
+      <div id="alertaLogin" class="alerta oculto"></div>
+
+      <form id="formularioLogin" novalidate>
+        <div class="grupo-formulario">
+          <label for="usuario">Usuario o correo electrónico</label>
+          <input
+            type="text"
+            id="usuario"
+            placeholder="Ej: admin o admin@empresa.com"
+            required
+          />
+        </div>
+
+        <div class="grupo-formulario">
+          <label for="contrasena">Contraseña</label>
+          <input
+            type="password"
+            id="contrasena"
+            placeholder="Ingresa tu contraseña"
+            required
+          />
+        </div>
+
+        <button
+          type="submit"
+          id="botonIngresar"
+          class="btn btn-teal btn-bloque"
+        >
+          Iniciar sesión
+        </button>
+      </form>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/utils/session.js"></script>
+    <script src="js/services/auth_services.js"></script>
+    <script src="js/login.js"></script>
+  </body>
+</html>

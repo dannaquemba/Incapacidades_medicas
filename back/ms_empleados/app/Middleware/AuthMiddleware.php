@@ -2,7 +2,7 @@
 
 namespace App\Middleware;
 
-use Illuminate\Database\Capsule\Manager as Capsule;
+use App\Models\Usuario;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
@@ -10,62 +10,50 @@ use Slim\Psr7\Response as SlimResponse;
 
 class AuthMiddleware
 {
-    /**
-     * Verifica que la petición traiga un token válido y con sesión activa.
-     */
-    public function __invoke(Request $request, RequestHandler $handler): Response
+    public function __invoke(Request $peticion, RequestHandler $manejador): Response
     {
-        $encabezadoAuth = $request->getHeaderLine('Authorization');
+        $encabezado = $peticion->getHeaderLine('Authorization');
         $token = '';
-
-        if (preg_match('/Bearer\s+(.*)$/i', $encabezadoAuth, $coincidencias)) {
+        
+        if (preg_match('/Bearer\s+(.*)$/i', $encabezado, $coincidencias)) {
             $token = trim($coincidencias[1]);
         }
 
         if ($token === '') {
-            return $this->responderNoAutorizado('Acceso denegado: token no proporcionado.');
+            return $this->responderNoAutorizado('Acceso no autorizado. Token requerido.');
         }
 
-        $usuario = $this->consultarUsuarioPorToken($token);
+        $usuario = $this->validarTokenEnAuth($token);
 
-        if (!$usuario || !$usuario->sesion_activa || $usuario->estado !== 'activo') {
-            return $this->responderNoAutorizado('Acceso denegado: token inválido o sesión cerrada.');
+        if (!$usuario) {
+            return $this->responderNoAutorizado('Token inválido o sesión expirada.');
         }
 
-        // Guardamos el usuario autenticado en la petición por si se llega a necesitar
-        $request = $request->withAttribute('usuario_autenticado', $usuario);
+        $peticion = $peticion->withAttribute('usuario_autenticado', $usuario);
 
-        return $handler->handle($request);
+        return $manejador->handle($peticion);
     }
 
-    /**
-     * Consulta en modo SOLO LECTURA la tabla usuarios de ms_auth.
-     * Está aislada aquí para poder cambiarla fácilmente si es necesario.
-     */
-    private function consultarUsuarioPorToken(string $token): ?object
+    private function validarTokenEnAuth(string $token): ?Usuario
     {
-        return Capsule::connection('auth_db')
-            ->table('usuarios')
-            ->select('id', 'nombre', 'correo', 'usuario', 'rol', 'sesion_activa', 'estado')
-            ->where('token', $token)
+        return Usuario::where('token', $token)
+            ->where('sesion_activa', true)
+            ->where('estado', 'activo')
             ->first();
     }
 
-    /**
-     * Devuelve respuesta HTTP 401 con el formato estándar JSON.
-     */
     private function responderNoAutorizado(string $mensaje): Response
     {
-        $response = new SlimResponse();
+        $respuesta = new SlimResponse();
         $contenido = json_encode([
-            'exito'   => false,
+            'exito' => false,
             'mensaje' => $mensaje,
-            'datos'   => null,
+            'datos' => null
         ], JSON_UNESCAPED_UNICODE);
 
-        $response->getBody()->write($contenido);
+        $respuesta->getBody()->write($contenido);
 
-        return $response
+        return $respuesta
             ->withHeader('Content-Type', 'application/json')
             ->withStatus(401);
     }

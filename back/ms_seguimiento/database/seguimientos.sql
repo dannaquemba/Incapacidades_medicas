@@ -1,5 +1,3 @@
--- Microservicio: ms-seguimiento
-
 CREATE TABLE seguimientos (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     incapacidad_id BIGINT UNSIGNED NOT NULL,

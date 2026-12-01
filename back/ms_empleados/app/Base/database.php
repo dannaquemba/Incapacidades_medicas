@@ -2,10 +2,8 @@
 
 use Illuminate\Database\Capsule\Manager as Capsule;
 
-$capsule = new Capsule();
-
-// 1. Conexión principal (propia de ms_empleados)
-$capsule->addConnection([
+$capsula = new Capsule();
+$capsula->addConnection([
     'driver'    => 'mysql',
     'host'      => '127.0.0.1',
     'port'      => '3306',
@@ -15,10 +13,9 @@ $capsule->addConnection([
     'charset'   => 'utf8mb4',
     'collation' => 'utf8mb4_unicode_ci',
     'prefix'    => '',
-]);
+], 'default');
 
-// 2. Segunda conexión (SOLO LECTURA hacia ms_auth para validar tokens en AuthMiddleware)
-$capsule->addConnection([
+$capsula->addConnection([
     'driver'    => 'mysql',
     'host'      => '127.0.0.1',
     'port'      => '3306',
@@ -28,7 +25,7 @@ $capsule->addConnection([
     'charset'   => 'utf8mb4',
     'collation' => 'utf8mb4_unicode_ci',
     'prefix'    => '',
-], 'auth_db');
+], 'auth');
 
-$capsule->setAsGlobal();
-$capsule->bootEloquent();
+$capsula->setAsGlobal();
+$capsula->bootEloquent();
