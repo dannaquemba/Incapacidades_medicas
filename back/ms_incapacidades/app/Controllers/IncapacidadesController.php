@@ -138,6 +138,15 @@ class IncapacidadesController
             if (!$incapacidad) {
                 return $this->responderJson($respuesta, false, 'Incapacidad no encontrada.', null, 404);
             }
+            if ($incapacidad->estado === 'finalizada') {
+                return $this->responderJson(
+                    $respuesta,
+                    false,
+                    'No se puede editar una incapacidad finalizada. Reábrala desde Seguimiento cambiando su estado.',
+                    null,
+                    422
+                );
+            }
 
             $cuerpo = $peticion->getParsedBody() ?? [];
 

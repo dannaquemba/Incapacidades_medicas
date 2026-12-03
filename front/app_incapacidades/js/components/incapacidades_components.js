@@ -124,11 +124,17 @@ function construirFilasIncapacidadesHtml(incapacidades, mapaEmpleados) {
                         <a href="seguimiento.html?id=${inc.id}" class="btn btn-info btn-pequeno">
                             Ver seguimiento
                         </a>
-                        <button type="button"
-                                class="btn btn-secundario btn-pequeno btn-editar-incapacidad"
-                                data-id="${inc.id}">
-                            Editar
-                        </button>
+                        ${
+                          yaFinalizada
+                            ? ""
+                            : `
+                            <button type="button"
+                                  class="btn btn-secundario btn-pequeno btn-editar-incapacidad"
+                                  data-id="${inc.id}">
+                               Editar
+                           </button>
+                              `
+                        }
                         ${
                           yaFinalizada
                             ? ""

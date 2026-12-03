@@ -192,6 +192,33 @@ Content-Type: application/json
 PATCH http://localhost:8003/incapacidades/{{crearIncapacidad.response.body.datos.id}}/finalizar
 Authorization: Bearer {{loginAdmin.response.body.datos.token}}
 
+### 22.1 Editar una incapacidad finalizada (debe devolver 422)
+PUT http://localhost:8003/incapacidades/{{crearIncapacidad.response.body.datos.id}}
+Authorization: Bearer {{loginAdmin.response.body.datos.token}}
+Content-Type: application/json
+
+{
+    "observaciones": "Intento de edición sobre una finalizada"
+}
+
+### 22.2 Reabrir la incapacidad cambiando su estado
+PATCH http://localhost:8003/incapacidades/{{crearIncapacidad.response.body.datos.id}}/estado
+Authorization: Bearer {{loginAdmin.response.body.datos.token}}
+Content-Type: application/json
+
+{
+    "estado": "en_revision"
+}
+
+### 22.3 Editar después de reabrir
+PUT http://localhost:8003/incapacidades/{{crearIncapacidad.response.body.datos.id}}
+Authorization: Bearer {{loginAdmin.response.body.datos.token}}
+Content-Type: application/json
+
+{
+    "observaciones": "Edición permitida tras reabrir"
+}
+
 ### ====================================================================================
 ### MS_SEGUIMIENTO (Puerto 8004)
 ### ====================================================================================
